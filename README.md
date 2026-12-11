@@ -60,3 +60,9 @@ Open `http://localhost:5173` in your browser.
 
 - **Frontend**: React 19, TypeScript, Vite, Tailwind CSS v4, Three.js, Lucide Icons
 - **Multiplayer & Voice**: PeerJS (WebRTC DataChannels & MediaConnections) + optional Node.js / Express / Socket.IO server
+
+---
+
+## 📄 License
+
+Licensed under the [MIT License](./LICENSE).
