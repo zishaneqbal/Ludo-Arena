@@ -583,7 +583,7 @@ export default function App() {
       {connectionLost && mode === 'online' && (
         <div className="fixed top-16 left-1/2 -translate-x-1/2 z-30 flex items-center gap-2 px-4 py-2 rounded-full bg-[#262c33] border border-[#da2bf3] text-[#f6f8f9] text-xs font-semibold shadow-xl">
           <WifiOff className="w-3.5 h-3.5 text-[#da2bf3] animate-pulse" />
-          Connection lost — auto-reconnecting to room...
+          Connection lost - auto-reconnecting to room...
         </div>
       )}
 
@@ -594,13 +594,13 @@ export default function App() {
         </div>
       )}
 
-      {/* Center-Bottom Roll Dice Button (liquid glass) */}
+      {/* Center-Bottom Roll Dice Button (optical liquid glass) */}
       {gameState.phase === 'ROLL' && isMyTurn && (
         <div className="fixed bottom-16 lg:bottom-6 left-1/2 -translate-x-1/2 z-20">
           <button
             disabled={isRollingAnim}
             onClick={handleRollDice}
-            className="liquid-glass-pill flex items-center gap-2 lg:gap-2.5 px-6 py-3 lg:px-7 lg:py-3.5 rounded-2xl bg-gradient-to-r from-[#da2bf3]/75 to-[#131696]/80 hover:brightness-110 disabled:opacity-50 text-[#f6f8f9] font-extrabold text-sm lg:text-base shadow-xl shadow-[#da2bf3]/25 border border-[#f6f8f9]/25 transition hover:scale-105 active:scale-95 cursor-pointer"
+            className="optical-active-pill optical-glass-edge flex items-center gap-2 lg:gap-2.5 px-6 py-3 lg:px-7 lg:py-3.5 rounded-2xl disabled:opacity-50 font-extrabold text-sm lg:text-base cursor-pointer"
           >
             <Dices className="w-5 h-5 text-[#99c323]" />
             {isRollingAnim ? 'Rolling...' : 'Roll Dice'}
@@ -627,7 +627,7 @@ export default function App() {
       {/* Game Over Modal */}
       {gameState.phase === 'GAME_OVER' && (
         <div className="fixed inset-0 z-40 bg-[#020100]/75 backdrop-blur-md flex items-center justify-center p-4">
-          <div className="w-full max-w-md liquid-glass rounded-3xl p-6 text-center shadow-2xl">
+          <div className="w-full max-w-md optical-modal-card optical-glass-edge rounded-3xl p-6 text-center shadow-2xl">
             <div className="w-14 h-14 mx-auto rounded-2xl bg-amber-500/15 border border-amber-500/30 flex items-center justify-center mb-4">
               <Trophy className="w-8 h-8 text-amber-400" />
             </div>

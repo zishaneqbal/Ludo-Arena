@@ -2,7 +2,7 @@
 
 # 🎲 Ludo Arena
 
-**A modern Semi-3D (2.5D) multiplayer Ludo web game for 2 to 8 players — with dynamic polygon boards, smart AI, real-time online rooms, WebRTC voice chat, spectator mode, and superhero themes.**
+**A modern Semi-3D (2.5D) multiplayer Ludo web game for 2 to 8 players - with dynamic polygon boards, smart AI, real-time online rooms, WebRTC voice chat, spectator mode, and superhero themes.**
 
 ![React](https://img.shields.io/badge/React-19-61DAFB?style=for-the-badge&logo=react&logoColor=black)
 ![TypeScript](https://img.shields.io/badge/TypeScript-5.7-3178C6?style=for-the-badge&logo=typescript&logoColor=white)
@@ -16,7 +16,7 @@
 
 ## ✨ Highlights
 
-- **Dynamic 2–8 Player Boards**: Classic **4-arm** cross board for 2–4 players, and adaptive **5-, 6-, 7-, and 8-arm polygon boards** for 5–8 players—each maintaining universal **13 track tiles** and **5 home-column tiles** per arm.
+- **Dynamic 2–8 Player Boards**: Classic **4-arm** cross board for 2–4 players, and adaptive **5-, 6-, 7-, and 8-arm polygon boards** for 5–8 players-each maintaining universal **13 track tiles** and **5 home-column tiles** per arm.
 - **Semi-3D (2.5D) Tabletop Experience**: Full-screen auto-scaled board, smooth tile-by-tile pawn gliding, click-to-roll 3D dice, alternating player-colored turn nameplates, and `360° / players` board rotation.
 - **Liquid Glass UI**: Responsive layout tailored separately for mobile, tablet, and desktop browsers.
 
@@ -40,7 +40,7 @@
 
 ## 🎨 Themes & Pawn Models
 
-- **Game Themes**: **Normal** *(Classic Gold)*, **Spider-Man** *(Web Arena)*, **Batman** *(Dark Knight)*, and **Iron Man** *(Stark Tech)* — each styling the board deck, center emblem, and every player's pawn armor/mask in their own player color.
+- **Game Themes**: **Normal** *(Classic Gold)*, **Spider-Man** *(Web Arena)*, **Batman** *(Dark Knight)*, and **Iron Man** *(Stark Tech)* - each styling the board deck, center emblem, and every player's pawn armor/mask in their own player color.
 - **Pawn Models** *(Normal theme)*: **Classic**, **Royal Crown**, **Gem Obelisk**, and **Stone Totem**.
 
 ---

@@ -380,7 +380,7 @@ export function applyRollDice(state, forcedValue = null) {
       currentPlayerIndex: nextIdx,
       phase: 'ROLL',
       turnCount: state.turnCount + 1,
-      lastEvent: `${currentPlayer.name} rolled ${diceValue} — no valid moves.`,
+      lastEvent: `${currentPlayer.name} rolled ${diceValue} - no valid moves.`,
     };
     return { state: nextState, rolled: diceValue, autoPass: true };
   }
@@ -479,7 +479,7 @@ export function applyMoveToken(state, tokenIndex) {
   if (oldStep === -1) eventMsg = `${player.name} deployed a token!`;
   if (captured.length > 0) eventMsg = `${player.name} captured ${captured.map((c) => c.playerName).join(', ')}!`;
   else if (reachedHome) eventMsg = `${player.name} brought a token Home!`;
-  else if (rolledSix) eventMsg = `${player.name} rolled 6 — bonus roll!`;
+  else if (rolledSix) eventMsg = `${player.name} rolled 6 - bonus roll!`;
 
   return {
     state: {

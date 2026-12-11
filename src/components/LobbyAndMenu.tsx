@@ -490,7 +490,7 @@ export const LobbyAndMenu: React.FC<LobbyAndMenuProps> = ({
 
   return (
     <div className="min-h-[100dvh] bg-gradient-to-br from-[#020100] via-[#262c33] to-[#131696] flex items-center justify-center p-3 sm:p-4">
-      <div className="w-full max-w-3xl liquid-glass rounded-3xl p-5 sm:p-8">
+      <div className="w-full max-w-3xl optical-modal-card optical-glass-edge rounded-3xl p-5 sm:p-8">
         <div className="text-center mb-6 sm:mb-8">
           <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-[#da2bf3]/15 border border-[#da2bf3]/35 text-[#da2bf3] text-xs font-semibold mb-3">
             <Sparkles className="w-3.5 h-3.5" />
@@ -505,13 +505,13 @@ export const LobbyAndMenu: React.FC<LobbyAndMenuProps> = ({
         </div>
 
         {/* Mode Tabs */}
-        <div className="grid grid-cols-3 gap-2 p-1.5 bg-[#020100]/65 rounded-2xl border border-[#f6f8f9]/10 mb-6">
+        <div className="grid grid-cols-3 gap-2 p-1.5 glass-panel rounded-2xl mb-6">
           <button
             onClick={() => setTab('ai')}
             className={`flex items-center justify-center gap-2 py-2.5 sm:py-3 rounded-xl text-xs sm:text-sm font-semibold transition cursor-pointer ${
               tab === 'ai'
-                ? 'bg-gradient-to-r from-[#da2bf3] to-[#131696] text-[#f6f8f9] shadow-md'
-                : 'text-[#f6f8f9]/65 hover:text-[#f6f8f9]'
+                ? 'optical-active-pill'
+                : 'optical-glass-btn opacity-75 hover:opacity-100'
             }`}
           >
             <Bot className="w-4 h-4" />
@@ -521,8 +521,8 @@ export const LobbyAndMenu: React.FC<LobbyAndMenuProps> = ({
             onClick={() => setTab('offline')}
             className={`flex items-center justify-center gap-2 py-2.5 sm:py-3 rounded-xl text-xs sm:text-sm font-semibold transition cursor-pointer ${
               tab === 'offline'
-                ? 'bg-gradient-to-r from-[#da2bf3] to-[#131696] text-[#f6f8f9] shadow-md'
-                : 'text-[#f6f8f9]/65 hover:text-[#f6f8f9]'
+                ? 'optical-active-pill'
+                : 'optical-glass-btn opacity-75 hover:opacity-100'
             }`}
           >
             <Users className="w-4 h-4" />
@@ -532,8 +532,8 @@ export const LobbyAndMenu: React.FC<LobbyAndMenuProps> = ({
             onClick={() => setTab('online')}
             className={`flex items-center justify-center gap-2 py-2.5 sm:py-3 rounded-xl text-xs sm:text-sm font-semibold transition cursor-pointer ${
               tab === 'online'
-                ? 'bg-gradient-to-r from-[#da2bf3] to-[#131696] text-[#f6f8f9] shadow-md'
-                : 'text-[#f6f8f9]/65 hover:text-[#f6f8f9]'
+                ? 'optical-active-pill'
+                : 'optical-glass-btn opacity-75 hover:opacity-100'
             }`}
           >
             <Globe className="w-4 h-4" />

@@ -90,8 +90,7 @@ function PawnEmblem({ style }: { style: PawnModelStyle }) {
   );
 }
 
-const UNSELECTED_CARD_CLASS =
-  'bg-[#020100]/45 border-[#f6f8f9]/10 opacity-70 hover:opacity-100 hover:border-[#f6f8f9]/30';
+const UNSELECTED_CARD_CLASS = 'glass-nested-child opacity-75 hover:opacity-100';
 
 const THEME_OPTIONS: Array<{
   id: GameTheme;
@@ -218,7 +217,7 @@ export const GameSidebar: React.FC<GameSidebarProps> = ({
       {/* Menu Toggle Button on the Top-Right */}
       <button
         onClick={() => setOpen((v) => !v)}
-        className="fixed right-2.5 lg:right-3 top-2.5 lg:top-3 z-30 flex items-center gap-2 px-3 py-2 rounded-xl liquid-glass-pill border border-[#da2bf3]/40 text-[#f6f8f9] hover:border-[#da2bf3] transition cursor-pointer text-xs font-semibold"
+        className="fixed right-2.5 lg:right-3 top-2.5 lg:top-3 z-30 flex items-center gap-2 px-3 py-2 rounded-xl optical-glass-btn optical-glass-edge transition cursor-pointer text-xs font-semibold"
         title="Menu"
       >
         <Menu className="w-4 h-4 text-[#da2bf3]" />
@@ -227,7 +226,7 @@ export const GameSidebar: React.FC<GameSidebarProps> = ({
 
       {/* Slide-out Liquid Glass Menu Panel on the Right Side */}
       {open && (
-        <aside className="fixed right-2.5 lg:right-3 top-14 lg:top-16 z-30 w-72 max-h-[calc(100dvh-6rem)] overflow-y-auto modern-scroll rounded-2xl liquid-glass p-4 space-y-4 text-[#f6f8f9]">
+        <aside className="fixed right-2.5 lg:right-3 top-14 lg:top-16 z-30 w-72 max-h-[calc(100dvh-6rem)] overflow-y-auto modern-scroll rounded-2xl optical-modal-card optical-glass-edge p-4 space-y-4 text-[#f6f8f9]">
           <div className="flex items-center justify-between border-b border-[#f6f8f9]/10 pb-2.5">
             <span className="text-xs font-bold uppercase tracking-wider text-[#99c323] flex items-center gap-1.5">
               <Sparkles className="w-3.5 h-3.5" /> Menu
@@ -244,7 +243,7 @@ export const GameSidebar: React.FC<GameSidebarProps> = ({
           <div className="grid grid-cols-2 gap-2">
             <button
               onClick={onToggleSound}
-              className="liquid-glass-pill flex items-center justify-center gap-1.5 px-2.5 py-2 rounded-xl border border-[#f6f8f9]/15 hover:border-[#99c323]/60 text-xs font-semibold transition cursor-pointer"
+              className="optical-glass-btn flex items-center justify-center gap-1.5 px-2.5 py-2 rounded-xl text-xs font-semibold cursor-pointer"
             >
               {soundMuted ? (
                 <VolumeX className="w-4 h-4 text-rose-400 shrink-0" />
@@ -256,7 +255,7 @@ export const GameSidebar: React.FC<GameSidebarProps> = ({
 
             <button
               onClick={onExitMatch}
-              className="liquid-glass-pill flex items-center justify-center gap-1.5 px-2.5 py-2 rounded-xl bg-rose-500/20 border border-rose-500/35 hover:bg-rose-500/30 text-rose-200 text-xs font-semibold transition cursor-pointer"
+              className="optical-glass-btn flex items-center justify-center gap-1.5 px-2.5 py-2 rounded-xl border-rose-500/40 text-rose-300 text-xs font-semibold cursor-pointer"
             >
               <LogOut className="w-4 h-4 shrink-0" />
               <span>Exit Match</span>
@@ -266,7 +265,7 @@ export const GameSidebar: React.FC<GameSidebarProps> = ({
           {/* Rotate Board by 360° / playerCount */}
           <button
             onClick={onRotateBoard}
-            className="liquid-glass-pill w-full flex items-center justify-center gap-2 px-3 py-2 rounded-xl border border-[#f6f8f9]/15 hover:border-[#da2bf3]/60 text-xs font-semibold transition cursor-pointer"
+            className="optical-glass-btn w-full flex items-center justify-center gap-2 px-3 py-2 rounded-xl text-xs font-semibold cursor-pointer"
           >
             <RotateCw className="w-4 h-4 text-[#da2bf3]" />
             <span>Rotate Board</span>
