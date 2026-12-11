@@ -16,8 +16,10 @@ dist-ssr/
 .vscode/
 .idea/
 
-# Private admin documentation
+# Private admin & agent documentation
 admin.md
+AGENTS.md
+agent.md
 
 # Logs & OS files
 *.log
