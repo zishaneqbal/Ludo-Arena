@@ -69,6 +69,78 @@ const THEME_CONFIGS: Record<
   },
 };
 
+function createLiquidGlassPawnMaterial(color: THREE.Color): THREE.MeshPhysicalMaterial {
+  return new THREE.MeshPhysicalMaterial({
+    color,
+    roughness: 0.12,
+    metalness: 0.1,
+    ior: 1.54,
+    clearcoat: 1.0,
+    clearcoatRoughness: 0.04,
+    reflectivity: 1.0,
+    envMapIntensity: 1.4,
+  });
+}
+
+function createLiquidGlassTrimMaterial(colorHex: number): THREE.MeshPhysicalMaterial {
+  return new THREE.MeshPhysicalMaterial({
+    color: colorHex,
+    roughness: 0.16,
+    metalness: 0.88,
+    clearcoat: 0.9,
+    clearcoatRoughness: 0.05,
+    envMapIntensity: 1.4,
+  });
+}
+
+function createLiquidGlassTileMaterial(color: THREE.ColorRepresentation, isNeutral = false): THREE.MeshPhysicalMaterial {
+  const c = new THREE.Color(color);
+  return new THREE.MeshPhysicalMaterial({
+    color: c,
+    roughness: isNeutral ? 0.18 : 0.14,
+    metalness: isNeutral ? 0.05 : 0.08,
+    ior: 1.5,
+    clearcoat: 1.0,
+    clearcoatRoughness: 0.05,
+    reflectivity: 0.95,
+    envMapIntensity: isNeutral ? 1.05 : 1.25,
+  });
+}
+
+function createDarkLiquidGlassEnvMap(renderer: THREE.WebGLRenderer): {
+  envRT: THREE.WebGLRenderTarget;
+  pmremGenerator: THREE.PMREMGenerator;
+} {
+  const pmremGenerator = new THREE.PMREMGenerator(renderer);
+  pmremGenerator.compileEquirectangularShader();
+
+  const envScene = new THREE.Scene();
+  envScene.background = new THREE.Color(0x1e293b);
+
+  const addLightStrip = (
+    color: number,
+    intensity: number,
+    pos: [number, number, number],
+    size: [number, number, number],
+    lookAtZero = true
+  ) => {
+    const mat = new THREE.MeshBasicMaterial({ color: new THREE.Color(color).multiplyScalar(intensity) });
+    const mesh = new THREE.Mesh(new THREE.BoxGeometry(...size), mat);
+    mesh.position.set(...pos);
+    if (lookAtZero) mesh.lookAt(0, 0, 0);
+    envScene.add(mesh);
+  };
+
+  // Balanced studio softboxes for bright, crisp optical glass reflections
+  addLightStrip(0xffffff, 4.6, [0, 14, 4], [16, 0.4, 3.6]);
+  addLightStrip(0xf1f5f9, 3.0, [-10, 11, -8], [12, 0.4, 2.8]);
+  addLightStrip(0xe0f2fe, 2.2, [12, 8, -6], [8, 0.35, 2.2]);
+  addLightStrip(0xf5d0fe, 1.6, [-12, 7, 8], [8, 0.35, 2.2]);
+
+  const envRT = pmremGenerator.fromScene(envScene, 0.02);
+  return { envRT, pmremGenerator };
+}
+
 interface TokenMeshEntry {
   group: THREE.Group;
   pawnVisual: THREE.Group;
@@ -144,27 +216,28 @@ function createDiceMesh(): THREE.Group {
 
 function createSpiderMaskTexture(baseHex = '#dc2626'): THREE.CanvasTexture {
   const canvas = document.createElement('canvas');
-  canvas.width = 256;
-  canvas.height = 256;
+  canvas.width = 512;
+  canvas.height = 512;
   const ctx = canvas.getContext('2d')!;
   ctx.fillStyle = baseHex;
-  ctx.fillRect(0, 0, 256, 256);
+  ctx.fillRect(0, 0, 512, 512);
 
   ctx.strokeStyle = '#09090b';
-  ctx.lineWidth = 3;
-  for (let x = 0; x <= 256; x += 32) {
+  ctx.lineWidth = 5;
+  for (let x = 0; x <= 512; x += 64) {
     ctx.beginPath();
     ctx.moveTo(x, 0);
-    ctx.lineTo(x, 256);
+    ctx.lineTo(x, 512);
     ctx.stroke();
   }
-  for (let y = 24; y < 256; y += 36) {
+  for (let y = 48; y < 512; y += 72) {
     ctx.beginPath();
     ctx.moveTo(0, y);
-    ctx.lineTo(256, y);
+    ctx.lineTo(512, y);
     ctx.stroke();
   }
   const tex = new THREE.CanvasTexture(canvas);
+  tex.anisotropy = 16;
   tex.colorSpace = THREE.SRGBColorSpace;
   return tex;
 }
@@ -353,7 +426,7 @@ function buildPawnVisual(
       new THREE.Vector2(0.17, 0.78),
       new THREE.Vector2(0.0, 0.8),
     ];
-    tagMesh(new THREE.Mesh(new THREE.LatheGeometry(pawnPts, 24), pawnMat));
+    tagMesh(new THREE.Mesh(new THREE.LatheGeometry(pawnPts, 48), pawnMat));
 
     const crownBand = new THREE.Mesh(new THREE.TorusGeometry(0.16, 0.028, 10, 24), brassMat);
     crownBand.rotation.x = Math.PI / 2;
@@ -404,7 +477,7 @@ function buildPawnVisual(
       new THREE.Vector2(0.19, 0.58),
       new THREE.Vector2(0.0, 0.6),
     ];
-    tagMesh(new THREE.Mesh(new THREE.LatheGeometry(bodyPts, 20), pawnMat));
+    tagMesh(new THREE.Mesh(new THREE.LatheGeometry(bodyPts, 48), pawnMat));
 
     const bezel = new THREE.Mesh(new THREE.TorusGeometry(0.15, 0.03, 10, 20), brassMat);
     bezel.rotation.x = Math.PI / 2;
@@ -473,45 +546,67 @@ function buildPawnVisual(
     new THREE.Vector2(0.09, 0.92),
     new THREE.Vector2(0.0, 0.94),
   ];
-  tagMesh(new THREE.Mesh(new THREE.LatheGeometry(points, 28), pawnMat));
+  tagMesh(new THREE.Mesh(new THREE.LatheGeometry(points, 48), pawnMat));
   addThemeAccent();
   return visual;
 }
 
 function createNameplateMesh(name: string, colorHex: string, worldWidth: number): THREE.Mesh {
   const canvas = document.createElement('canvas');
-  canvas.width = 768;
-  canvas.height = 144;
+  canvas.width = 1024;
+  canvas.height = 192;
   const ctx = canvas.getContext('2d')!;
 
-  ctx.clearRect(0, 0, 768, 144);
-  ctx.fillStyle = 'rgba(15, 23, 42, 0.94)';
+  ctx.clearRect(0, 0, 1024, 192);
+
+  // Optical Liquid Glass dark capsule gradient
+  const glassGrad = ctx.createLinearGradient(0, 12, 0, 180);
+  glassGrad.addColorStop(0, 'rgba(38, 44, 51, 0.94)');
+  glassGrad.addColorStop(0.35, 'rgba(18, 22, 28, 0.96)');
+  glassGrad.addColorStop(1, 'rgba(2, 1, 0, 0.98)');
+  ctx.fillStyle = glassGrad;
   ctx.beginPath();
-  ctx.roundRect(6, 10, 756, 124, 24);
+  ctx.roundRect(8, 12, 1008, 168, 32);
   ctx.fill();
 
-  ctx.lineWidth = 6;
+  // Stroke outer capsule with player color
+  ctx.lineWidth = 8;
   ctx.strokeStyle = colorHex;
   ctx.stroke();
 
+  // Top specular rim highlight (no stroke)
+  const topHighlight = ctx.createLinearGradient(0, 16, 0, 52);
+  topHighlight.addColorStop(0, 'rgba(255, 255, 255, 0.34)');
+  topHighlight.addColorStop(1, 'rgba(255, 255, 255, 0)');
+  ctx.fillStyle = topHighlight;
+  ctx.beginPath();
+  ctx.roundRect(14, 16, 996, 36, [26, 26, 8, 8]);
+  ctx.fill();
+
   const label = name.length > 16 ? name.slice(0, 15) + '…' : name;
-  ctx.font = 'bold 54px Inter, system-ui, -apple-system, sans-serif';
+  ctx.font = 'bold 72px Inter, system-ui, -apple-system, sans-serif';
   const textWidth = ctx.measureText(label).width;
-  const totalWidth = 36 + 20 + textWidth;
-  const startX = Math.max(40, (768 - totalWidth) / 2);
+  const totalWidth = 48 + 26 + textWidth;
+  const startX = Math.max(54, (1024 - totalWidth) / 2);
 
   ctx.fillStyle = colorHex;
   ctx.beginPath();
-  ctx.arc(startX + 18, 72, 16, 0, Math.PI * 2);
+  ctx.arc(startX + 24, 96, 20, 0, Math.PI * 2);
   ctx.fill();
 
-  ctx.fillStyle = '#f8fafc';
+  ctx.shadowColor = 'rgba(0, 0, 0, 0.75)';
+  ctx.shadowBlur = 8;
+  ctx.shadowOffsetY = 2;
+  ctx.fillStyle = '#f6f8f9';
   ctx.textBaseline = 'middle';
   ctx.textAlign = 'left';
-  ctx.fillText(label, startX + 52, 74);
+  ctx.fillText(label, startX + 68, 98);
 
   const texture = new THREE.CanvasTexture(canvas);
-  texture.anisotropy = 4;
+  texture.anisotropy = 16;
+  texture.minFilter = THREE.LinearFilter;
+  texture.magFilter = THREE.LinearFilter;
+  texture.generateMipmaps = false;
   texture.colorSpace = THREE.SRGBColorSpace;
 
   const mat = new THREE.MeshBasicMaterial({
@@ -519,7 +614,7 @@ function createNameplateMesh(name: string, colorHex: string, worldWidth: number)
     transparent: true,
     depthWrite: false,
   });
-  const worldHeight = worldWidth * (144 / 768);
+  const worldHeight = worldWidth * (192 / 1024);
   const mesh = new THREE.Mesh(new THREE.PlaneGeometry(worldWidth, worldHeight), mat);
   mesh.rotation.x = -Math.PI / 2;
   return mesh;
@@ -528,9 +623,10 @@ function createNameplateMesh(name: string, colorHex: string, worldWidth: number)
 function createThemeDeckTexture(theme: GameTheme): THREE.CanvasTexture | null {
   if (theme === 'normal') return null;
   const canvas = document.createElement('canvas');
-  canvas.width = 1024;
-  canvas.height = 1024;
+  canvas.width = 2048;
+  canvas.height = 2048;
   const ctx = canvas.getContext('2d')!;
+  ctx.scale(2, 2);
   const cx = 512;
   const cy = 512;
 
@@ -623,7 +719,7 @@ function createThemeDeckTexture(theme: GameTheme): THREE.CanvasTexture | null {
   }
 
   const tex = new THREE.CanvasTexture(canvas);
-  tex.anisotropy = 4;
+  tex.anisotropy = 16;
   tex.colorSpace = THREE.SRGBColorSpace;
   return tex;
 }
@@ -717,13 +813,21 @@ function createStarMesh(color = 0xd97706): THREE.Mesh {
     else shape.lineTo(x, y);
   }
   shape.closePath();
-  const geo = new THREE.ExtrudeGeometry(shape, { depth: 0.03, bevelEnabled: false });
-  const mat = new THREE.MeshStandardMaterial({
+  const geo = new THREE.ExtrudeGeometry(shape, {
+    depth: 0.028,
+    bevelEnabled: true,
+    bevelThickness: 0.008,
+    bevelSize: 0.008,
+    bevelSegments: 2,
+  });
+  const mat = new THREE.MeshPhysicalMaterial({
     color,
-    roughness: 0.25,
-    metalness: 0.65,
+    roughness: 0.18,
+    metalness: 0.72,
+    clearcoat: 1.0,
+    clearcoatRoughness: 0.06,
     emissive: color,
-    emissiveIntensity: 0.18,
+    emissiveIntensity: 0.16,
   });
   const mesh = new THREE.Mesh(geo, mat);
   mesh.rotation.x = -Math.PI / 2;
@@ -794,25 +898,31 @@ export const LudoBoard3D: React.FC<LudoBoard3DProps> = ({
 
     const renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: 'high-performance' });
     renderer.setSize(container.clientWidth, container.clientHeight);
-    renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+    renderer.setPixelRatio(Math.min(Math.max(window.devicePixelRatio || 1, 2), 3));
+    renderer.outputColorSpace = THREE.SRGBColorSpace;
     renderer.shadowMap.enabled = true;
     renderer.shadowMap.type = THREE.PCFSoftShadowMap;
     renderer.toneMapping = THREE.ACESFilmicToneMapping;
-    renderer.toneMappingExposure = 1.04;
+    renderer.toneMappingExposure = 1.18;
     container.innerHTML = '';
     container.appendChild(renderer.domElement);
 
-    // Balanced Semi-3D Studio Lighting (comfortable on the eyes)
-    const ambient = new THREE.AmbientLight(0xffffff, 0.32);
+    const maxAnisotropy = Math.min(renderer.capabilities.getMaxAnisotropy(), 16);
+    const { envRT, pmremGenerator } = createDarkLiquidGlassEnvMap(renderer);
+    scene.environment = envRT.texture;
+    scene.environmentIntensity = 1.05;
+
+    // Balanced Semi-3D Studio Lighting (bright, crisp contrast + specular highlights)
+    const ambient = new THREE.AmbientLight(0xffffff, 0.36);
     scene.add(ambient);
 
-    const hemi = new THREE.HemisphereLight(0xf8fafc, 0x334155, 0.82);
+    const hemi = new THREE.HemisphereLight(0xf8fafc, 0x334155, 0.72);
     scene.add(hemi);
 
-    const keyLight = new THREE.DirectionalLight(0xfffbeb, 1.45);
+    const keyLight = new THREE.DirectionalLight(0xfffbeb, 1.7);
     keyLight.position.set(8, 26, 10);
     keyLight.castShadow = true;
-    keyLight.shadow.mapSize.set(2048, 2048);
+    keyLight.shadow.mapSize.set(4096, 4096);
     keyLight.shadow.camera.near = 2;
     keyLight.shadow.camera.far = 60;
     const shadowBound = armCount <= 4 ? 12 : 14;
@@ -820,12 +930,17 @@ export const LudoBoard3D: React.FC<LudoBoard3DProps> = ({
     keyLight.shadow.camera.right = shadowBound;
     keyLight.shadow.camera.top = shadowBound;
     keyLight.shadow.camera.bottom = -shadowBound;
-    keyLight.shadow.bias = -0.0005;
+    keyLight.shadow.bias = -0.00015;
+    keyLight.shadow.normalBias = 0.015;
     scene.add(keyLight);
 
-    const fillLight = new THREE.DirectionalLight(0xe0e7ff, 0.55);
+    const fillLight = new THREE.DirectionalLight(0xe0e7ff, 0.78);
     fillLight.position.set(-12, 16, -10);
     scene.add(fillLight);
+
+    const rimLight = new THREE.DirectionalLight(0xe0f2fe, 0.55);
+    rimLight.position.set(-6, 10, -14);
+    scene.add(rimLight);
 
     // Semi-3D Controls: locked full-screen size (no zoom, rotate, or pan via fingers or scroll)
     const controls = new OrbitControls(camera, renderer.domElement);
@@ -837,7 +952,7 @@ export const LudoBoard3D: React.FC<LudoBoard3DProps> = ({
     controlsRef.current = controls;
 
     const tableGeo = new THREE.CylinderGeometry(30, 30, 0.4, 64);
-    const tableMat = new THREE.MeshStandardMaterial({ color: 0x020100, roughness: 0.85, metalness: 0.1 });
+    const tableMat = new THREE.MeshStandardMaterial({ color: themeCfg.bg, roughness: 0.75, metalness: 0.12 });
     const table = new THREE.Mesh(tableGeo, tableMat);
     table.position.y = -0.55;
     table.receiveShadow = true;
@@ -848,31 +963,45 @@ export const LudoBoard3D: React.FC<LudoBoard3DProps> = ({
     scene.add(worldPivot);
     worldPivotRef.current = worldPivot;
 
-    // Semi-3D Board Slab themed to Normal / Spider-Man / Batman / Iron Man
+    // Semi-3D Optical Liquid Glass Board Slab themed to Normal / Spider-Man / Batman / Iron Man
     const boardGroup = new THREE.Group();
-    const frameMat = new THREE.MeshStandardMaterial({ color: themeCfg.frame, roughness: 0.45, metalness: 0.2 });
-    const brassMat = new THREE.MeshStandardMaterial({ color: themeCfg.trim, roughness: 0.32, metalness: 0.7 });
+    const frameMat = new THREE.MeshPhysicalMaterial({
+      color: themeCfg.frame,
+      roughness: 0.16,
+      metalness: 0.35,
+      clearcoat: 1.0,
+      clearcoatRoughness: 0.06,
+      envMapIntensity: 1.15,
+    });
+    const brassMat = createLiquidGlassTrimMaterial(themeCfg.trim);
     const deckTex = createThemeDeckTexture(gameTheme);
-    const deckMat = new THREE.MeshStandardMaterial({
+    if (deckTex) {
+      deckTex.anisotropy = maxAnisotropy;
+      deckTex.colorSpace = THREE.SRGBColorSpace;
+    }
+    const deckMat = new THREE.MeshPhysicalMaterial({
       color: deckTex ? 0xffffff : themeCfg.deck,
       map: deckTex || undefined,
-      roughness: 0.58,
-      metalness: 0.08,
+      roughness: 0.28,
+      metalness: 0.1,
+      clearcoat: 0.78,
+      clearcoatRoughness: 0.1,
+      envMapIntensity: 1.22,
     });
-    const tileBaseMat = new THREE.MeshStandardMaterial({ color: themeCfg.tile, roughness: 0.42, metalness: 0.04 });
+    const tileBaseMat = createLiquidGlassTileMaterial(themeCfg.tile, true);
 
     if (armCount <= 4) {
-      const frame = new THREE.Mesh(new RoundedBoxGeometry(19.2, 0.28, 19.2, 2, 0.14), frameMat);
+      const frame = new THREE.Mesh(new RoundedBoxGeometry(19.2, 0.28, 19.2, 4, 0.14), frameMat);
       frame.position.y = -0.14;
       frame.receiveShadow = true;
       frame.castShadow = true;
       boardGroup.add(frame);
 
-      const trim = new THREE.Mesh(new RoundedBoxGeometry(18.1, 0.05, 18.1, 2, 0.04), brassMat);
+      const trim = new THREE.Mesh(new RoundedBoxGeometry(18.1, 0.05, 18.1, 4, 0.04), brassMat);
       trim.position.y = -0.01;
       boardGroup.add(trim);
 
-      const deck = new THREE.Mesh(new RoundedBoxGeometry(17.7, 0.06, 17.7, 2, 0.04), deckMat);
+      const deck = new THREE.Mesh(new RoundedBoxGeometry(17.7, 0.06, 17.7, 4, 0.04), deckMat);
       deck.position.y = 0.0;
       deck.receiveShadow = true;
       boardGroup.add(deck);
@@ -898,8 +1027,16 @@ export const LudoBoard3D: React.FC<LudoBoard3DProps> = ({
       boardGroup.add(deck);
     }
 
-    const tileSize = armCount <= 4 ? 0.88 : 0.65;
-    const tileGeo = new RoundedBoxGeometry(tileSize, 0.05, tileSize, 2, 0.05);
+    const tileSize = armCount <= 4 ? 0.86 : 0.63;
+    const tilePlinthGeo = new RoundedBoxGeometry(tileSize * 1.06, 0.035, tileSize * 1.06, 3, 0.06);
+    const tilePlinthMat = new THREE.MeshPhysicalMaterial({
+      color: 0x090d14,
+      roughness: 0.25,
+      metalness: 0.35,
+      clearcoat: 0.8,
+      clearcoatRoughness: 0.1,
+    });
+    const tileGeo = new RoundedBoxGeometry(tileSize, 0.058, tileSize, 4, 0.075);
 
     if (armCount > 4) {
       const angleStep = (2 * Math.PI) / armCount;
@@ -928,16 +1065,12 @@ export const LudoBoard3D: React.FC<LudoBoard3DProps> = ({
       let mat = tileBaseMat;
       const armOwner = gameState.players.find((p) => geometry.arms[p.armIndex].startTile === idx);
       if (armOwner) {
-        const c = new THREE.Color(armOwner.colorHex);
-        mat = new THREE.MeshStandardMaterial({
-          color: c,
-          roughness: 0.35,
-          metalness: 0.08,
-          envMapIntensity: 0.4,
-        });
+        mat = createLiquidGlassTileMaterial(armOwner.colorHex, false);
       }
+      const tilePlinth = new THREE.Mesh(tilePlinthGeo, tilePlinthMat);
+      tilePlinth.position.set(pt.x, 0.036, pt.z);
       const tile = new THREE.Mesh(tileGeo, mat);
-      tile.position.set(pt.x, 0.06, pt.z);
+      tile.position.set(pt.x, 0.066, pt.z);
       if (armCount > 4) {
         const angleStep = (2 * Math.PI) / armCount;
         const armIdx = Math.floor(idx / 13);
@@ -950,8 +1083,10 @@ export const LudoBoard3D: React.FC<LudoBoard3DProps> = ({
               ? baseTheta + angleStep * 0.6
               : baseTheta;
         tile.rotation.y = -tileTheta + Math.PI / 2;
+        tilePlinth.rotation.y = tile.rotation.y;
       }
       tile.receiveShadow = true;
+      boardGroup.add(tilePlinth);
       boardGroup.add(tile);
 
       if (geometry.safeTiles.includes(idx)) {
@@ -962,24 +1097,19 @@ export const LudoBoard3D: React.FC<LudoBoard3DProps> = ({
       }
     });
 
-    const creamPadMat = new THREE.MeshStandardMaterial({ color: 0xfffbf2, roughness: 0.3, metalness: 0.04 });
-    const neutralArmMat = new THREE.MeshStandardMaterial({ color: 0x64748b, roughness: 0.45, metalness: 0.12 });
+    const creamPadMat = createLiquidGlassTileMaterial(0xf6f8f9, true);
+    const neutralArmMat = createLiquidGlassTileMaterial(0x64748b, true);
     const createdHalos: Array<{ mesh: THREE.Mesh; playerIndex: number }> = [];
 
     geometry.arms.forEach((arm, armIdx) => {
       const playerIndex = gameState.players.findIndex((p) => p.armIndex === armIdx);
       const player = playerIndex >= 0 ? gameState.players[playerIndex] : undefined;
       const pMat = player
-        ? new THREE.MeshStandardMaterial({
-            color: new THREE.Color(player.colorHex),
-            roughness: 0.34,
-            metalness: 0.08,
-            envMapIntensity: 0.38,
-          })
+        ? createLiquidGlassTileMaterial(player.colorHex, false)
         : neutralArmMat;
 
       const yardWidth = armCount <= 4 ? 5.35 : 2.45;
-      const yard = new THREE.Mesh(new RoundedBoxGeometry(yardWidth, 0.12, yardWidth, 3, 0.16), pMat);
+      const yard = new THREE.Mesh(new RoundedBoxGeometry(yardWidth, 0.13, yardWidth, 4, 0.18), pMat);
       yard.position.set(arm.yardCenter.x, 0.08, arm.yardCenter.z);
       const angleStep = (2 * Math.PI) / armCount;
       const yardTheta = armIdx * angleStep - Math.PI / 2 + angleStep / 2;
@@ -990,21 +1120,37 @@ export const LudoBoard3D: React.FC<LudoBoard3DProps> = ({
       boardGroup.add(yard);
 
       const innerPadWidth = yardWidth * 0.76;
+      const innerRim = new THREE.Mesh(
+        new RoundedBoxGeometry(innerPadWidth + 0.14, 0.045, innerPadWidth + 0.14, 4, 0.15),
+        brassMat
+      );
+      innerRim.position.set(arm.yardCenter.x, 0.132, arm.yardCenter.z);
+      if (armCount > 4) innerRim.rotation.y = yardRotY;
+      boardGroup.add(innerRim);
+
       const innerPad = new THREE.Mesh(
-        new RoundedBoxGeometry(innerPadWidth, 0.05, innerPadWidth, 2, 0.12),
+        new RoundedBoxGeometry(innerPadWidth, 0.055, innerPadWidth, 4, 0.14),
         creamPadMat
       );
-      innerPad.position.set(arm.yardCenter.x, 0.13, arm.yardCenter.z);
+      innerPad.position.set(arm.yardCenter.x, 0.138, arm.yardCenter.z);
       if (armCount > 4) innerPad.rotation.y = yardRotY;
       innerPad.receiveShadow = true;
       boardGroup.add(innerPad);
 
+      const socketR = armCount <= 4 ? 0.41 : 0.3;
       arm.yardSlots.forEach((slot) => {
+        const bezel = new THREE.Mesh(
+          new THREE.CylinderGeometry(socketR + 0.045, socketR + 0.055, 0.022, 40),
+          brassMat
+        );
+        bezel.position.set(slot.x, 0.166, slot.z);
+        boardGroup.add(bezel);
+
         const socket = new THREE.Mesh(
-          new THREE.CylinderGeometry(armCount <= 4 ? 0.42 : 0.31, armCount <= 4 ? 0.44 : 0.33, 0.04, 24),
+          new THREE.CylinderGeometry(socketR, socketR + 0.012, 0.028, 40),
           pMat
         );
-        socket.position.set(slot.x, 0.15, slot.z);
+        socket.position.set(slot.x, 0.172, slot.z);
         socket.receiveShadow = true;
         boardGroup.add(socket);
       });
@@ -1025,19 +1171,20 @@ export const LudoBoard3D: React.FC<LudoBoard3DProps> = ({
 
         if (armCount <= 4) {
           // Alternating 1 nameplate per side: Arm 0=Left, Arm 1=Top, Arm 2=Right, Arm 3=Bottom
+          // Oriented outward/upright so text is never upside down or facing inward
           let nx = arm.yardCenter.x;
           let nz = arm.yardCenter.z;
           let nRotZ = 0;
-          const offset = yardWidth / 2 + 0.58;
+          const offset = yardWidth / 2 + 0.56;
           if (armIdx === 0) {
             nx = arm.yardCenter.x - offset;
-            nRotZ = -Math.PI / 2;
+            nRotZ = Math.PI / 2;
           } else if (armIdx === 1) {
             nz = arm.yardCenter.z - offset;
-            nRotZ = Math.PI;
+            nRotZ = 0;
           } else if (armIdx === 2) {
             nx = arm.yardCenter.x + offset;
-            nRotZ = Math.PI / 2;
+            nRotZ = -Math.PI / 2;
           } else {
             nz = arm.yardCenter.z + offset;
             nRotZ = 0;
@@ -1052,7 +1199,10 @@ export const LudoBoard3D: React.FC<LudoBoard3DProps> = ({
           const labelR = yardR + yardWidth / 2 + 0.48;
           const nx = Math.cos(yardTheta) * labelR;
           const nz = Math.sin(yardTheta) * labelR;
-          const nRotZ = -yardTheta + Math.PI / 2;
+          let nRotZ = -yardTheta - Math.PI / 2;
+          if (Math.sin(yardTheta) > 0.2) {
+            nRotZ += Math.PI;
+          }
           nameplate.position.set(nx, 0.17, nz);
           nameplate.rotation.z = nRotZ;
           halo.position.set(nx, 0.155, nz);
@@ -1064,17 +1214,21 @@ export const LudoBoard3D: React.FC<LudoBoard3DProps> = ({
       }
 
       arm.homeColumn.forEach((pt) => {
+        const tilePlinth = new THREE.Mesh(tilePlinthGeo, tilePlinthMat);
+        tilePlinth.position.set(pt.x, 0.044, pt.z);
         const tile = new THREE.Mesh(tileGeo, pMat);
-        tile.position.set(pt.x, 0.07, pt.z);
+        tile.position.set(pt.x, 0.074, pt.z);
         if (armCount > 4) {
           const theta = armIdx * angleStep - Math.PI / 2;
           tile.rotation.y = -theta + Math.PI / 2;
+          tilePlinth.rotation.y = tile.rotation.y;
         }
         tile.receiveShadow = true;
+        boardGroup.add(tilePlinth);
         boardGroup.add(tile);
       });
 
-      const goalMarker = new THREE.Mesh(new THREE.CylinderGeometry(0.46, 0.52, 0.14, 20), pMat);
+      const goalMarker = new THREE.Mesh(new THREE.CylinderGeometry(0.46, 0.52, 0.14, 36), pMat);
       goalMarker.position.set(arm.homeGoal.x, 0.1, arm.homeGoal.z);
       goalMarker.receiveShadow = true;
       boardGroup.add(goalMarker);
@@ -1083,21 +1237,31 @@ export const LudoBoard3D: React.FC<LudoBoard3DProps> = ({
     const centerRadius = armCount <= 4 ? 1.55 : 2.1 + (armCount - 5) * 0.2;
     const podium = new THREE.Mesh(
       new THREE.CylinderGeometry(centerRadius, centerRadius * 1.06, 0.16, armCount),
-      new THREE.MeshStandardMaterial({ color: themeCfg.podium, roughness: 0.35, metalness: 0.45 })
+      new THREE.MeshPhysicalMaterial({
+        color: themeCfg.podium,
+        roughness: 0.18,
+        metalness: 0.4,
+        clearcoat: 1.0,
+        clearcoatRoughness: 0.06,
+        envMapIntensity: 1.2,
+      })
     );
     podium.rotation.y = Math.PI / armCount;
     podium.position.y = 0.08;
     podium.receiveShadow = true;
     boardGroup.add(podium);
 
-    const centerRingMat = new THREE.MeshStandardMaterial({
+    const centerRingMat = new THREE.MeshPhysicalMaterial({
       color: themeCfg.centerRing,
       emissive: themeCfg.centerRingEmissive || 0x000000,
       emissiveIntensity: themeCfg.centerRingEmissive ? 0.65 : 0,
-      roughness: 0.3,
-      metalness: 0.7,
+      roughness: 0.18,
+      metalness: 0.78,
+      clearcoat: 0.9,
+      clearcoatRoughness: 0.06,
+      envMapIntensity: 1.35,
     });
-    const centerRing = new THREE.Mesh(new THREE.TorusGeometry(0.78, 0.055, 12, 36), centerRingMat);
+    const centerRing = new THREE.Mesh(new THREE.TorusGeometry(0.78, 0.055, 20, 48), centerRingMat);
     centerRing.rotation.x = Math.PI / 2;
     centerRing.position.y = 0.165;
     boardGroup.add(centerRing);
@@ -1120,11 +1284,7 @@ export const LudoBoard3D: React.FC<LudoBoard3DProps> = ({
 
     gameState.players.forEach((p, pIdx) => {
       const pColor = new THREE.Color(p.colorHex);
-      const pawnMat = new THREE.MeshStandardMaterial({
-        color: pColor,
-        roughness: 0.42,
-        metalness: 0.06,
-      });
+      const pawnMat = createLiquidGlassPawnMaterial(pColor);
 
       for (let tIdx = 0; tIdx < 4; tIdx++) {
         const tokenGroup = new THREE.Group();
@@ -1134,7 +1294,7 @@ export const LudoBoard3D: React.FC<LudoBoard3DProps> = ({
         tokenGroup.add(pawnVisual);
 
         const baseTrim = new THREE.Mesh(
-          new THREE.TorusGeometry(0.28, 0.035, 10, 24),
+          new THREE.TorusGeometry(0.28, 0.035, 16, 40),
           brassMat
         );
         baseTrim.rotation.x = Math.PI / 2;
@@ -1157,7 +1317,7 @@ export const LudoBoard3D: React.FC<LudoBoard3DProps> = ({
         let initPos: THREE.Vector3;
         if (step === -1) {
           const s = arm.yardSlots[tIdx];
-          initPos = new THREE.Vector3(s.x, 0.16, s.z);
+          initPos = new THREE.Vector3(s.x, 0.186, s.z);
         } else if (step === geometry.maxRelativeStep) {
           initPos = new THREE.Vector3(arm.homeGoal.x, 0.17, arm.homeGoal.z);
         } else if (step >= geometry.enterHomeStep) {
@@ -1269,6 +1429,7 @@ export const LudoBoard3D: React.FC<LudoBoard3DProps> = ({
       const h = Math.max(1, container.clientHeight);
       camera.aspect = w / h;
       camera.updateProjectionMatrix();
+      renderer.setPixelRatio(Math.min(Math.max(window.devicePixelRatio || 1, 2), 3));
       renderer.setSize(w, h);
 
       const fitted = getFittedDistance(w, h);
@@ -1374,6 +1535,8 @@ export const LudoBoard3D: React.FC<LudoBoard3DProps> = ({
       renderer.domElement.removeEventListener('pointermove', handlePointerMove);
       renderer.domElement.removeEventListener('pointerdown', handlePointerDown);
       controls.dispose();
+      envRT.dispose();
+      pmremGenerator.dispose();
       renderer.dispose();
     };
   }, [gameState.armCount, gameState.players.length, gameTheme]);
@@ -1386,7 +1549,7 @@ export const LudoBoard3D: React.FC<LudoBoard3DProps> = ({
       const arm = geometry.arms[p.armIndex];
       if (step === -1) {
         const s = arm.yardSlots[tIdx];
-        return new THREE.Vector3(s.x, 0.16, s.z);
+        return new THREE.Vector3(s.x, 0.186, s.z);
       }
       if (step === geometry.maxRelativeStep) {
         return new THREE.Vector3(arm.homeGoal.x, 0.17, arm.homeGoal.z);
@@ -1415,7 +1578,7 @@ export const LudoBoard3D: React.FC<LudoBoard3DProps> = ({
 
         if (step === -1) {
           base = arm.yardSlots[tIdx];
-          y = 0.16;
+          y = 0.186;
           key = `yard-${pIdx}-${tIdx}`;
         } else if (step === geometry.maxRelativeStep) {
           base = arm.homeGoal;
@@ -1512,14 +1675,10 @@ export const LudoBoard3D: React.FC<LudoBoard3DProps> = ({
 
   useEffect(() => {
     const themeCfg = THEME_CONFIGS[gameTheme];
-    const brassMat = new THREE.MeshStandardMaterial({ color: themeCfg.trim, roughness: 0.32, metalness: 0.7 });
+    const brassMat = createLiquidGlassTrimMaterial(themeCfg.trim);
     tokensRef.current.forEach((entry) => {
       const pColor = new THREE.Color(gameState.players[entry.playerIndex]?.colorHex || '#b91c1c');
-      const pawnMat = new THREE.MeshStandardMaterial({
-        color: pColor,
-        roughness: 0.42,
-        metalness: 0.06,
-      });
+      const pawnMat = createLiquidGlassPawnMaterial(pColor);
       entry.pawnVisual.clear();
       const rebuilt = buildPawnVisual(pawnStyle, pawnMat, brassMat, entry.playerIndex, entry.tokenIndex, gameTheme);
       while (rebuilt.children.length > 0) {

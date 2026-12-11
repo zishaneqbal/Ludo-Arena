@@ -28,6 +28,7 @@
    Reference: saquib-sarfaraz/saquib-sarfaraz-1
    ═══════════════════════════════════════════════════════════════════ */
 
+@layer components {
 /* Level 1: Optical Glass Base Cards & Embedded Panels */
 .glass-card,
 .glass-panel {
@@ -272,6 +273,7 @@
   mask-composite: exclude;
   pointer-events: none;
   opacity: 0.85;
+}
 }
 
 /* Modern Sleek Scrollbar */

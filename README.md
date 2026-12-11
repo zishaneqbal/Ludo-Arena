@@ -17,8 +17,8 @@
 ## ✨ Highlights
 
 - **Dynamic 2–8 Player Boards**: Classic **4-arm** cross board for 2–4 players, and adaptive **5-, 6-, 7-, and 8-arm polygon boards** for 5–8 players-each maintaining universal **13 track tiles** and **5 home-column tiles** per arm.
-- **Semi-3D (2.5D) Tabletop Experience**: Full-screen auto-scaled board, smooth tile-by-tile pawn gliding, click-to-roll 3D dice, alternating player-colored turn nameplates, and `360° / players` board rotation.
-- **Liquid Glass UI**: Responsive layout tailored separately for mobile, tablet, and desktop browsers.
+- **Semi-3D (2.5D) Tabletop Experience**: Full-screen auto-scaled board with high-DPI supersampling, `4096x4096` shadows, smooth tile-by-tile pawn gliding, click-to-roll 3D dice, outward-facing player-colored nameplates, and `360° / players` board rotation.
+- **Optical Liquid Glass UI & Board**: Clearcoated `MeshPhysicalMaterial` tiles, beveled yard sockets, and pawns paired with a layered Optical Liquid Glass HUD, slide-out menu, and responsive mobile/tablet/desktop controls.
 
 ---
 

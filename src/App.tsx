@@ -503,7 +503,7 @@ export default function App() {
       />
 
       {/* Top Bar: Restructured separately for Mobile/Tablet (< lg) vs Desktop (>= lg) */}
-      <div className="fixed top-2.5 inset-x-2.5 lg:top-3 lg:inset-x-3 z-20 flex items-center lg:items-start justify-between gap-2 lg:gap-3 pointer-events-none">
+      <div className="fixed top-2.5 inset-x-2.5 lg:top-3 lg:inset-x-3 z-20 flex items-center justify-between gap-2 lg:gap-3 pointer-events-none">
         {/* Player Turn Cards (compact top bar, scroll directly over names with wheel or touch) */}
         <div
           onWheel={(e) => {
@@ -511,7 +511,7 @@ export default function App() {
               e.currentTarget.scrollLeft += e.deltaY;
             }
           }}
-          className="flex flex-nowrap lg:flex-wrap overflow-x-auto lg:overflow-visible no-scrollbar gap-1 lg:gap-1.5 pointer-events-auto max-w-[calc(100vw-6.5rem)] lg:max-w-4xl pb-0.5 lg:pb-0"
+          className="flex flex-nowrap lg:flex-wrap items-center overflow-x-auto lg:overflow-visible no-scrollbar gap-1.5 lg:gap-2 pointer-events-auto max-w-[calc(100vw-6.5rem)] lg:max-w-4xl py-1.5 px-1 -my-1.5 -mx-1"
         >
           {gameState.players.map((p, idx) => {
             const active = idx === gameState.currentPlayerIndex && gameState.phase !== 'GAME_OVER';
@@ -520,22 +520,22 @@ export default function App() {
                 key={p.id}
                 style={
                   active
-                    ? { borderColor: p.colorHex, boxShadow: `0 6px 18px ${p.colorHex}44` }
+                    ? { borderColor: p.colorHex, boxShadow: `0 4px 14px ${p.colorHex}44` }
                     : undefined
                 }
-                className={`flex items-center gap-1.5 px-2 py-1 lg:px-2.5 lg:py-1.5 rounded-lg lg:rounded-xl border shrink-0 transition-all ${
+                className={`flex items-center gap-2 px-2.5 py-1.5 lg:px-3 lg:py-1.5 rounded-xl border shrink-0 transition-all liquid-glass-pill ${
                   active
-                    ? 'liquid-glass scale-[1.02]'
-                    : 'liquid-glass-pill border-[#f6f8f9]/15 opacity-85'
+                    ? 'opacity-100'
+                    : 'border-[#f6f8f9]/15 opacity-80'
                 }`}
               >
                 <span
                   className="w-2.5 h-2.5 rounded-full shrink-0 shadow"
                   style={{ backgroundColor: p.colorHex }}
                 />
-                <div className="leading-tight">
+                <div className="flex flex-col justify-center leading-tight">
                   <div className="flex items-center gap-1 text-[10px] lg:text-[11px] font-bold text-[#f6f8f9]">
-                    <span className="max-w-[4rem] lg:max-w-none truncate">{p.name}</span>
+                    <span className="max-w-[6rem] lg:max-w-none truncate">{p.name}</span>
                     {p.teamId && (
                       <span className="text-[8px] px-1 py-0.2 rounded bg-[#da2bf3]/20 text-[#da2bf3] font-bold">
                         T{p.teamId}
@@ -600,9 +600,9 @@ export default function App() {
           <button
             disabled={isRollingAnim}
             onClick={handleRollDice}
-            className="optical-active-pill optical-glass-edge flex items-center gap-2 lg:gap-2.5 px-6 py-3 lg:px-7 lg:py-3.5 rounded-2xl disabled:opacity-50 font-extrabold text-sm lg:text-base cursor-pointer"
+            className="optical-active-pill optical-glass-edge flex items-center gap-1.5 lg:gap-2 px-4 py-2 lg:px-5 lg:py-2.5 rounded-xl disabled:opacity-50 font-bold text-xs lg:text-sm cursor-pointer"
           >
-            <Dices className="w-5 h-5 text-[#99c323]" />
+            <Dices className="w-4 h-4 text-[#99c323]" />
             {isRollingAnim ? 'Rolling...' : 'Roll Dice'}
           </button>
         </div>
